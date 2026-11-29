@@ -21,6 +21,7 @@ try:
     REQUIREMENTS = ['beautifulsoup4']
 
     CONF_PHONE_NUMBERS = 'phone_numbers'
+    CONF_EMAIL = 'email'
 
     # Default scan interval = 15 minutes = 900 seconds
     DEFAULT_SCAN_INTERVAL = timedelta(seconds=900)
@@ -28,7 +29,8 @@ try:
     CONFIG_SCHEMA = vol.Schema({
         DOMAIN: vol.Schema({
             vol.Required(CONF_PASSWORD): cv.string,
-            vol.Required(CONF_PHONE_NUMBERS): [cv.string],
+            vol.Optional(CONF_PHONE_NUMBERS): [cv.string],
+            vol.Optional(CONF_EMAIL): [cv.string],
             vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): cv.time_period,
         })
     }, extra=vol.ALLOW_EXTRA)

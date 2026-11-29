@@ -2,7 +2,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, OptionsFlow, CONN_CLASS_CLOUD_POLL
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
-from .const import DOMAIN, CONF_PHONE_NUMBER, CONF_PASSWORD
+from .const import DOMAIN, CONF_PHONE_NUMBER, CONF_PASSWORD, CONF_EMAIL
 from .ho_mobile_device import HoMobileDevice
 
 import logging
@@ -23,6 +23,9 @@ class HoMobileConfigFlow(ConfigFlow, domain=DOMAIN):
             # Verifica se l'input è valido (opzionale: potresti fare un controllo sulla connessione qui)
             phone_number = user_input[CONF_PHONE_NUMBER]
             password = user_input[CONF_PASSWORD]
+            email = user_input[CONF_EMAIL]
+
+            device = None
 
             if phone_number and password:
 
@@ -30,8 +33,17 @@ class HoMobileConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_PASSWORD: password,
                     CONF_PHONE_NUMBER: phone_number
                 })
+            elif email and password:
+                device = HoMobileDevice(params={
+                    CONF_PASSWORD: password,
+                    CONF_EMAIL: email
+                })
+            else:
+                errors["base"] = "Missing input"
 
-                try:
+            try:
+
+                if device is not None:
 
                     if await device.test_connection():
 
@@ -50,11 +62,9 @@ class HoMobileConfigFlow(ConfigFlow, domain=DOMAIN):
                     else:
                         errors["base"] = "Connection test failed"
 
-                except Exception as err:
-                    errors["base"] = f"Cannot connect {err}"
-
-            else:
-                errors["base"] = "Missing input"
+            except Exception as err:
+                errors["base"] = f"Cannot connect {err}"
+            
 
         # Se non ci sono input o ci sono errori, mostra il form
         data_schema = vol.Schema({

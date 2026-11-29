@@ -4,7 +4,7 @@ import aiohttp
 import async_timeout
 import time
 from datetime import datetime
-from .const import CONF_PHONE_NUMBER, CONF_PASSWORD, SENSOR_THRESHOLD, SENSOR_RESIDUAL, SENSOR_RENEWAL
+from .const import CONF_PHONE_NUMBER, CONF_PASSWORD, CONF_EMAIL, SENSOR_THRESHOLD, SENSOR_RESIDUAL, SENSOR_RENEWAL
 
 # ----------------------------------------------------------------------------------------------------------------------
 #
@@ -23,6 +23,7 @@ class HoMobile:
     ):
         self._phone_number = params.get(CONF_PHONE_NUMBER)
         self._password = params.get(CONF_PASSWORD)
+        self._email = params.get(CONF_EMAIL)
 
         self._session = None
         self._last_update_timestamp = None
@@ -37,6 +38,10 @@ class HoMobile:
     @property
     def phone_number(self):
         return self._phone_number
+
+    @property
+    def email(self):
+        return self._email
 
     def debug(self, msg):
         print(msg)
@@ -103,7 +108,7 @@ class HoMobile:
 
         # set POST https params
         json = {
-            "email": None,
+            "email": self._email,
             "phoneNumber": self._phone_number,
             "channel": "WEB"
         }
@@ -163,7 +168,7 @@ class HoMobile:
         # set POST https params
         json = {
             'accountId': self._account_id,
-            'email': None,
+            'email': self._email,
             'phoneNumber': self._phone_number,
             'password': self._password,
             'channel': "WEB",

@@ -36,6 +36,12 @@ class HoMobile:
         pass
 
     def get_phone_number_credit(self, phone_number):
+        self.get_credit(phone_number=phone_number)
+
+    def get_email_credit(self, email):
+        self.get_credit(email=email)
+
+    def get_credit(self, phone_number = None, email = None):
 
         # --------------------------------------------------------------------------------------------------------------
         #   FASE 1 - Caricamento della homepage
