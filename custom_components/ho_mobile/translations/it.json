@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ho. Mobile",
+        "description": "Inserisci l'email oppure il numero di telefono. Se l'account ha più SIM, inserisci entrambi per scegliere quale leggere.",
+        "data": {
+          "email": "Email",
+          "phone_number": "Numero di telefono",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "ho. Mobile",
+        "description": "Il login è stato rifiutato. Inserisci di nuovo la password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "missing_input": "Inserisci l'email o il numero di telefono.",
+      "invalid_auth": "Login rifiutato: controlla le credenziali.",
+      "cannot_connect": "Impossibile leggere i dati da ho. Mobile: controlla i log."
+    },
+    "abort": {
+      "reauth_successful": "Credenziali aggiornate."
+    }
+  },
+  "options": {
+    "step": {
+      "user": {
+        "title": "ho. Mobile",
+        "description": "Inserisci l'email oppure il numero di telefono. Se l'account ha più SIM, inserisci entrambi per scegliere quale leggere.",
+        "data": {
+          "email": "Email",
+          "phone_number": "Numero di telefono",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "missing_input": "Inserisci l'email o il numero di telefono.",
+      "invalid_auth": "Login rifiutato: controlla le credenziali.",
+      "cannot_connect": "Impossibile leggere i dati da ho. Mobile: controlla i log."
+    }
+  }
+}

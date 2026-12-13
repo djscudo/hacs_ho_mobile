@@ -1,7 +1,5 @@
 import asyncio
 import aiohttp
-# async-timeout
-import async_timeout
 import time
 from datetime import datetime
 from .const import CONF_PHONE_NUMBER, CONF_PASSWORD, CONF_EMAIL, SENSOR_THRESHOLD, SENSOR_RESIDUAL, SENSOR_RENEWAL
@@ -21,9 +19,13 @@ class HoMobile:
         self,
         params = {}
     ):
-        self._phone_number = params.get(CONF_PHONE_NUMBER)
+        self._phone_number = params.get(CONF_PHONE_NUMBER) or None
         self._password = params.get(CONF_PASSWORD)
-        self._email = params.get(CONF_EMAIL)
+        self._email = params.get(CONF_EMAIL) or None
+
+        # Il login avviene con l'email oppure con il numero di telefono, mai con entrambi (come sul sito).
+        # Se sono presenti entrambi, si accede con l'email e il numero indica la SIM da leggere.
+        self._login_phone_number = None if self._email else self._phone_number
 
         self._session = None
         self._last_update_timestamp = None
@@ -64,20 +66,42 @@ class HoMobile:
 
             self._last_update_timestamp = time.time()
 
-            if await self._step_1_landing_page():
-                if await self._step_2_account_id():
-                    if await self._step_3_do_login():
-                        if await self._step_4_get_catalog_info_activation():
-                            self._sim_data = await self._step_5_get_sim_data()
+            try:
+                if await self._step_1_landing_page():
+                    if await self._step_2_account_id():
+                        if await self._step_3_do_login():
+                            if await self._step_4_get_catalog_info_activation():
+                                self._sim_data = await self._step_5_get_sim_data()
+            finally:
+                await self._async_close_session()
 
         return self._sim_data
+
+    @staticmethod
+    def _get_operation_error(response_json):
+        """ Il servizio risponde HTTP 200 anche in caso di errore: l'esito e' in operationStatus """
+        operation_status = response_json.get("operationStatus") or {}
+        if operation_status.get("status") == "OK":
+            return None
+        return (f"errorCode: {operation_status.get('errorCode')} - "
+                f"diagnostic: {operation_status.get('diagnostic')}")
+
+    def _select_phone_number(self, login_json):
+        """ Se non e' noto il numero della SIM, usa il primo tra quelli associati all'account """
+        if self._phone_number is None:
+            for item in login_json.get("customerPhoneNumberList") or []:
+                if item.get("phoneNumber"):
+                    self._phone_number = str(item["phoneNumber"])
+                    break
+            else:
+                raise HoMobileError("No phone number associated with this account", 304)
 
     async def _step_1_landing_page(self):
 
         url = "https://www.ho-mobile.it/"
 
         try:
-            async with async_timeout.timeout(10):  # Timeout di 10 secondi
+            async with asyncio.timeout(10):  # Timeout di 10 secondi
                 await self._async_init_session()
                 async with self._session.get(url) as response:
                     if response.status == 200:
@@ -109,7 +133,7 @@ class HoMobile:
         # set POST https params
         json = {
             "email": self._email,
-            "phoneNumber": self._phone_number,
+            "phoneNumber": self._login_phone_number,
             "channel": "WEB"
         }
 
@@ -117,29 +141,25 @@ class HoMobile:
             "Content-Type": "application/json",
             "User-Agent": "HomeAssistant",
             "Accept": "*/*",
-            "Accept-Encoding": "gzip, deflate, br",
             "Connection": "keep-alive",
             "Referer": "https://www.ho-mobile.it/",
         }
 
         try:
-            async with async_timeout.timeout(10):  # Timeout di 10 secondi
+            async with asyncio.timeout(10):  # Timeout di 10 secondi
                 await self._async_init_session()
                 async with self._session.post(url, json=json, headers=headers) as response:
                     if response.status == 200:
                         json = await response.json()
-                        status = json["operationStatus"]["status"]
-                        if status != "OK":
-                            diagnostic = json['operationStatus']['diagnostic']
-                            error_code = json['operationStatus']['errorCode']
-                            msg = (f"Phone number {str(self._phone_number)} "
-                                   f"errorCode: {error_code} - "
-                                   f"diagnostic: {diagnostic}")
+                        error = self._get_operation_error(json)
+                        if error is not None:
+                            msg = f"Account check failed - {error}"
                             self.debug(msg)
                             code = 203
                             await self._async_close_session()
                             raise HoMobileError(msg, code)
                         else:
+                            self._account_id = json.get("accountId")
                             self.debug("Step 2 - Account enabled")
                             return True
                     else:
@@ -169,7 +189,7 @@ class HoMobile:
         json = {
             'accountId': self._account_id,
             'email': self._email,
-            'phoneNumber': self._phone_number,
+            'phoneNumber': self._login_phone_number,
             'password': self._password,
             'channel': "WEB",
             'isRememberMe': False
@@ -181,10 +201,15 @@ class HoMobile:
         }
 
         try:
-            async with async_timeout.timeout(10):  # Timeout di 10 secondi
+            async with asyncio.timeout(10):  # Timeout di 10 secondi
                 await self._async_init_session()
                 async with self._session.post(url, json=json, headers=headers) as response:
                     if response.status == 200:
+                        json = await response.json()
+                        error = self._get_operation_error(json)
+                        if error is not None:
+                            raise HoMobileAuthError(f"Login failed - {error}", 303)
+                        self._select_phone_number(json)
                         self.debug("Step 3 - Login successful")
                         return True
                     else:
@@ -222,13 +247,17 @@ class HoMobile:
         }
 
         try:
-            async with async_timeout.timeout(10):  # Timeout di 10 secondi
+            async with asyncio.timeout(10):  # Timeout di 10 secondi
                 await self._async_init_session()
                 async with self._session.post(url, json=json, headers=headers) as response:
                     if response.status == 200:
-                        self.debug("Step 4 - Product id retrieved")
                         json = await response.json()
-                        self._product_id = json['activeOffer']['productList'][0]['productId']
+                        try:
+                            self._product_id = json['activeOffer']['productList'][0]['productId']
+                        except (KeyError, IndexError, TypeError) as err:
+                            msg = f"No active offer found - {self._get_operation_error(json)}"
+                            raise HoMobileError(msg, 403) from err
+                        self.debug("Step 4 - Product id retrieved")
                         return True
                     else:
                         msg = f"Request error {url}: {response.status}"
@@ -266,7 +295,7 @@ class HoMobile:
         }
 
         try:
-            async with async_timeout.timeout(10):  # Timeout di 10 secondi
+            async with asyncio.timeout(10):  # Timeout di 10 secondi
                 await self._async_init_session()
                 async with self._session.post(url, json=json, headers=headers) as response:
                     if response.status == 200:

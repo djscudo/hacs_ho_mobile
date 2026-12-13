@@ -24,10 +24,8 @@ if __name__ == "__main__":
         from ho_mobile_account.ho_mobile import HoMobile
 
         ho_mobile = HoMobile(password)
-        if phone_number:
-            ho_mobile.get_phone_number_credit(phone_number)
-        elif email:
-            ho_mobile.get_email_credit(email)
+        if phone_number or email:
+            ho_mobile.get_phone_number_credit(phone_number, email)
         else:
             print("Please provide either a phone number or an email address.")
 
@@ -35,18 +33,9 @@ if __name__ == "__main__":
 
         from custom_components.ho_mobile.ho_mobile import HoMobile
 
-        if phone_number:
+        if phone_number or email:
             ho_mobile = HoMobile(params={
                 'phone_number': phone_number,
-                'password': password
-            })
-            import asyncio
-            asyncio.run(ho_mobile.fetch_data())
-            import time
-            time.sleep(5)
-            asyncio.run(ho_mobile.fetch_data())
-        elif email:
-            ho_mobile = HoMobile(params={
                 'email': email,
                 'password': password
             })

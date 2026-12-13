@@ -1,9 +1,8 @@
 """Example integration using DataUpdateCoordinator."""
 
 from datetime import timedelta
+import asyncio
 import logging
-
-import async_timeout
 
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import (
@@ -47,9 +46,10 @@ class HoMobileCoordinator(DataUpdateCoordinator):
         so entities can quickly look up their data.
         """
         try:
+            # Limite complessivo: ognuna delle 5 richieste ha gia' un proprio timeout di 10 secondi.
             # Note: asyncio.TimeoutError and aiohttp.ClientError are already
             # handled by the data update coordinator.
-            async with async_timeout.timeout(10):
+            async with asyncio.timeout(60):
                 # Grab active context variables to limit data required to be fetched from API
                 # Note: using context is not required if there is no need or ability to limit
                 # data retrieved from API.

@@ -35,13 +35,10 @@ class HoMobile:
     def save_info(pnk, v, attributes):
         pass
 
-    def get_phone_number_credit(self, phone_number):
-        self.get_credit(phone_number=phone_number)
+    def get_phone_number_credit(self, phone_number=None, email=None):
 
-    def get_email_credit(self, email):
-        self.get_credit(email=email)
-
-    def get_credit(self, phone_number = None, email = None):
+        # Il login avviene con l'email oppure con il numero di telefono, mai con entrambi (come sul sito)
+        login_phone_number = None if email else phone_number
 
         # --------------------------------------------------------------------------------------------------------------
         #   FASE 1 - Caricamento della homepage
@@ -77,8 +74,8 @@ class HoMobile:
 
             # set POST https params
             json = {
-                "email": None,
-                "phoneNumber": phone_number,
+                "email": email,
+                "phoneNumber": login_phone_number,
                 "channel": "WEB"
             }
             headers = {
@@ -112,15 +109,13 @@ class HoMobile:
 
                 status = json['operationStatus']['status']
 
-                self.debug(f"Fase 2: {json}")
-
                 if status != 'OK':
 
                     diagnostic = json['operationStatus']['diagnostic']
                     errorCode = json['operationStatus']['errorCode']
                     self.debug('Phone number ' + str(phone_number) +
-                               ' errorCode: ' + errorCode +
-                               ' - diagnostic: ' + diagnostic
+                               ' errorCode: ' + str(errorCode) +
+                               ' - diagnostic: ' + str(diagnostic)
                                )
 
                 else:
@@ -137,8 +132,8 @@ class HoMobile:
                     # set POST https params
                     json = {
                         'accountId': account_id,
-                        'email': None,
-                        'phoneNumber': phone_number,
+                        'email': email,
+                        'phoneNumber': login_phone_number,
                         'password': self.password,
                         'channel': "WEB",
                         'isRememberMe': False
@@ -163,7 +158,22 @@ class HoMobile:
                         self.debug(str(response.text))
 
                     else:
-                        # get html in bytes
+                        # l'esito del login e' nel corpo della risposta, non nello status HTTP
+                        json = json_lib.loads(response.text)
+                        operation_status = json.get('operationStatus') or {}
+
+                        if operation_status.get('status') != 'OK':
+                            self.error('login error: ' + str(operation_status.get('errorCode')))
+                            return
+
+                        if not phone_number:
+                            # login con sola email: usa la prima SIM associata all'account
+                            sims = json.get('customerPhoneNumberList') or []
+                            if not sims:
+                                self.error('no phone number associated with this account')
+                                return
+                            phone_number = str(sims[0]['phoneNumber'])
+
                         self.debug('Username e password inseriti CORRETTAMENTE')
 
                         # ----------------------------------------------------------------------------------------------

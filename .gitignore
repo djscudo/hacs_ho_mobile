@@ -3,3 +3,4 @@
 
 # Escludi il file .env
 .env
+__pycache__/

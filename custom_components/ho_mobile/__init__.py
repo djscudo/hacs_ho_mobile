@@ -6,6 +6,7 @@ from .const import (
     DOMAIN,
     CONF_PHONE_NUMBER,
     CONF_PASSWORD,
+    CONF_EMAIL,
 )
 
 try:
@@ -18,12 +19,14 @@ try:
 
     async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
 
-        phone_number = config_entry.data[CONF_PHONE_NUMBER]
+        phone_number = config_entry.data.get(CONF_PHONE_NUMBER)
+        email = config_entry.data.get(CONF_EMAIL)
         password = config_entry.data[CONF_PASSWORD]
 
         device = HoMobileDevice(params={
             CONF_PASSWORD: password,
-            CONF_PHONE_NUMBER: phone_number
+            CONF_PHONE_NUMBER: phone_number,
+            CONF_EMAIL: email
         })
 
         # Inizializza il coordinatore
@@ -45,5 +48,7 @@ try:
 
         return True
 
-except ModuleNotFoundError:
+except ModuleNotFoundError as err:
+    if (err.name or "").split(".")[0] != "homeassistant":
+        raise
     print("Execution outside the Home Assistant environment")

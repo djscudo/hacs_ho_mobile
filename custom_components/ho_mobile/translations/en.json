@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ho. Mobile",
+        "description": "Enter your email or your phone number. If the account has several SIMs, enter both to choose which one to read.",
+        "data": {
+          "email": "Email",
+          "phone_number": "Phone number",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "ho. Mobile",
+        "description": "The login was rejected. Enter your password again.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "missing_input": "Enter an email or a phone number.",
+      "invalid_auth": "Login rejected: check your credentials.",
+      "cannot_connect": "Unable to read data from ho. Mobile: check the logs."
+    },
+    "abort": {
+      "reauth_successful": "Credentials updated."
+    }
+  },
+  "options": {
+    "step": {
+      "user": {
+        "title": "ho. Mobile",
+        "description": "Enter your email or your phone number. If the account has several SIMs, enter both to choose which one to read.",
+        "data": {
+          "email": "Email",
+          "phone_number": "Phone number",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "missing_input": "Enter an email or a phone number.",
+      "invalid_auth": "Login rejected: check your credentials.",
+      "cannot_connect": "Unable to read data from ho. Mobile: check the logs."
+    }
+  }
+}

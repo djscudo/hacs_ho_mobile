@@ -14,7 +14,7 @@ Since Ho.Mobile activated a 2FA method, the HACS integration does not work anymo
 ## Installation
 - add `ho-mobile` as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories/)
 - in HACS, search for `ho-mobile` and install the latest release
-- in Home Assistant, add the `ho-mobile` integration, insert the `username`, `password` and the sim `number` and follow the instructions  
+- in Home Assistant, add the `ho-mobile` integration, insert the `email` or the sim `number` (both, if the account has several SIMs and you want to choose one) and the `password`, then follow the instructions  
 
 
 # Stand-alone version

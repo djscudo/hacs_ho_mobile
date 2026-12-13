@@ -53,7 +53,8 @@ async def get_sensors(coordinator: HoMobileCoordinator, device_info: DeviceInfo)
 
     sensors = []
 
-    data = await coordinator.device.fetch_data()
+    # Dati gia' letti dal primo refresh: evita un secondo login
+    data = coordinator.data
 
     if data is not None:
 
@@ -111,8 +112,7 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
     device_info = DeviceInfo(
         identifiers={(DOMAIN, device_id)},
         name=device_name,
-        manufacturer=device_name,
-        via_device=(DOMAIN, config_entry.entry_id),
+        manufacturer=device_manufacturer,
     )
 
     sensors = await get_sensors(coordinator, device_info)
