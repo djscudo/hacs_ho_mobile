@@ -7,7 +7,7 @@ This custom component allows you to retrieve the following information related t
 - next renewal date.
 
 # November 2024 Update
-Since Ho.Mobile activated a 2FA method, the HACS integration does not work anymore!
+Ho.Mobile requires a 2FA code sent by SMS. The HACS version asks for it when you add the integration, and again (through a Home Assistant notification) whenever the ho. session expires. The stand-alone version does not support 2FA.
 
 # HACS version (suggested)
 

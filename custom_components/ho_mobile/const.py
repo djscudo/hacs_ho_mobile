@@ -14,6 +14,10 @@ SENSOR = "sensor"
 CONF_PHONE_NUMBER = "phone_number"
 CONF_PASSWORD = "password"
 CONF_EMAIL = "email"
+CONF_OTP = "otp"
+
+# Cookie della sessione autenticata con il codice SMS (salvati nella config entry)
+CONF_COOKIES = "cookies"
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Device parameters

@@ -7,6 +7,7 @@ from .const import (
     CONF_PHONE_NUMBER,
     CONF_PASSWORD,
     CONF_EMAIL,
+    CONF_COOKIES,
 )
 
 try:
@@ -26,7 +27,8 @@ try:
         device = HoMobileDevice(params={
             CONF_PASSWORD: password,
             CONF_PHONE_NUMBER: phone_number,
-            CONF_EMAIL: email
+            CONF_EMAIL: email,
+            CONF_COOKIES: config_entry.data.get(CONF_COOKIES)
         })
 
         # Inizializza il coordinatore

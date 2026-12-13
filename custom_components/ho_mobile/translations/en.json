@@ -12,16 +12,25 @@
       },
       "reauth_confirm": {
         "title": "ho. Mobile",
-        "description": "The login was rejected. Enter your password again.",
+        "description": "Your ho. session has expired. Confirm your password: you will receive a new SMS code.",
         "data": {
           "password": "Password"
+        }
+      },
+      "otp": {
+        "title": "SMS code",
+        "description": "Enter the 6-digit code ho. sent by SMS to the primary number of your account.",
+        "data": {
+          "otp": "Verification code"
         }
       }
     },
     "error": {
       "missing_input": "Enter an email or a phone number.",
       "invalid_auth": "Login rejected: check your credentials.",
-      "cannot_connect": "Unable to read data from ho. Mobile: check the logs."
+      "cannot_connect": "Unable to read data from ho. Mobile: check the logs.",
+      "invalid_otp": "Invalid or expired code.",
+      "two_factor_not_configured": "First set up two-step verification by logging in once at www.ho-mobile.it, then try again."
     },
     "abort": {
       "reauth_successful": "Credentials updated."
@@ -37,12 +46,21 @@
           "phone_number": "Phone number",
           "password": "Password"
         }
+      },
+      "otp": {
+        "title": "SMS code",
+        "description": "Enter the 6-digit code ho. sent by SMS to the primary number of your account.",
+        "data": {
+          "otp": "Verification code"
+        }
       }
     },
     "error": {
       "missing_input": "Enter an email or a phone number.",
       "invalid_auth": "Login rejected: check your credentials.",
-      "cannot_connect": "Unable to read data from ho. Mobile: check the logs."
+      "cannot_connect": "Unable to read data from ho. Mobile: check the logs.",
+      "invalid_otp": "Invalid or expired code.",
+      "two_factor_not_configured": "First set up two-step verification by logging in once at www.ho-mobile.it, then try again."
     }
   }
 }

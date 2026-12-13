@@ -12,16 +12,25 @@
       },
       "reauth_confirm": {
         "title": "ho. Mobile",
-        "description": "Il login è stato rifiutato. Inserisci di nuovo la password.",
+        "description": "La sessione ho. è scaduta. Conferma la password: riceverai un nuovo codice via SMS.",
         "data": {
           "password": "Password"
+        }
+      },
+      "otp": {
+        "title": "Codice SMS",
+        "description": "Inserisci il codice di 6 cifre che ho. ti ha inviato via SMS al numero principale del tuo account.",
+        "data": {
+          "otp": "Codice di verifica"
         }
       }
     },
     "error": {
       "missing_input": "Inserisci l'email o il numero di telefono.",
       "invalid_auth": "Login rifiutato: controlla le credenziali.",
-      "cannot_connect": "Impossibile leggere i dati da ho. Mobile: controlla i log."
+      "cannot_connect": "Impossibile leggere i dati da ho. Mobile: controlla i log.",
+      "invalid_otp": "Codice non valido o scaduto.",
+      "two_factor_not_configured": "Attiva prima la verifica in due passaggi accedendo una volta a www.ho-mobile.it, poi riprova."
     },
     "abort": {
       "reauth_successful": "Credenziali aggiornate."
@@ -37,12 +46,21 @@
           "phone_number": "Numero di telefono",
           "password": "Password"
         }
+      },
+      "otp": {
+        "title": "Codice SMS",
+        "description": "Inserisci il codice di 6 cifre che ho. ti ha inviato via SMS al numero principale del tuo account.",
+        "data": {
+          "otp": "Codice di verifica"
+        }
       }
     },
     "error": {
       "missing_input": "Inserisci l'email o il numero di telefono.",
       "invalid_auth": "Login rifiutato: controlla le credenziali.",
-      "cannot_connect": "Impossibile leggere i dati da ho. Mobile: controlla i log."
+      "cannot_connect": "Impossibile leggere i dati da ho. Mobile: controlla i log.",
+      "invalid_otp": "Codice non valido o scaduto.",
+      "two_factor_not_configured": "Attiva prima la verifica in due passaggi accedendo una volta a www.ho-mobile.it, poi riprova."
     }
   }
 }

@@ -40,9 +40,16 @@ if __name__ == "__main__":
                 'password': password
             })
             import asyncio
-            asyncio.run(ho_mobile.fetch_data())
-            import time
-            time.sleep(5)
-            asyncio.run(ho_mobile.fetch_data())
+
+            async def run():
+                await ho_mobile.login()
+                await ho_mobile.send_otp()
+                await ho_mobile.check_otp(input("SMS code: ").strip())
+                await ho_mobile.fetch_data()
+                # La seconda lettura riusa la sessione, senza un nuovo codice
+                await asyncio.sleep(5)
+                await ho_mobile.fetch_data()
+
+            asyncio.run(run())
         else:
             print("Please provide either a phone number or an email address.")
